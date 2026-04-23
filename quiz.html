@@ -1873,6 +1873,7 @@
 
                 document.getElementById('btncomecar').style.display="none";
                 document.getElementById('btnproxima').style.display="none";
+                
              dificuldade= localStorage.getItem('nivel');
              
              perguntasSelecionadas = perguntas[dificuldade];
@@ -1888,7 +1889,12 @@
             document.getElementById('resposta4').innerText= p.opcoes[3];
 
             }
+            let jaRespondeu= false;
             function escolha(valor){
+
+                if (jaRespondeu) return;
+                jaRespondeu=true;
+
                 let resultado;
                 let escolha=valor;
                 let correta=p.correta;
@@ -1899,6 +1905,7 @@
                     resultado="Acertou!";
                     pontos+=100;
                     document.getElementById('faustao').style.display="none";
+                    
                 }
                 else{
                     resultado="ERRROUU(leia mais a bíblia)";
@@ -1919,6 +1926,7 @@
             }
 
             function proxima(){
+                jaRespondeu=false;
                 if (perguntasSelecionadas.length===0){
                     fimDoJogo();
                     return;
