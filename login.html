@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <title>Quiz Cadastro</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+        <style>
+            
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background-color: black;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+
+            background: lightgray;
+            padding: 25px;
+            border-radius: 30px;
+
+            border: 5px solid rgb(177, 73, 4);
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-size: 16px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+
+            border-radius: 10px;
+            border: none;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+
+            font-size: 18px;
+            border-radius: 15px;
+            border: none;
+
+            background-color: gray;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: darkgray;
+        }
+
+        .red {
+            color: red;
+            font-size: 14px;
+        }
+
+        #mensagem {
+            margin-top: 15px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 26px;
+            }
+        }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+        <h1>Quiz Bíblico</h1><br>
+        <h2>Quem está Jogando?</h2><br>
+
+        <label type="text">Crie um Nome de Usuário</label><br>
+        <input type="text" id="nome"><br>
+        <p id="name" class="red"></p>
+
+        <label type="text">Qual sua Data de Nascimento?</label><br>
+        <input type="date" id="data"><br>
+        <p id="date" class="red"></p>
+
+        <label type="text">Insira seu E-mail</label><br>
+        <input type="email" id="email"><br>
+        <p id="emaile" class="red"></p>
+
+        <button onclick="enviar()">Enviar</button>
+
+        <p id="mensagem"></p>
+
+        <button id="bttEscondido" style="display: none;" onclick="ir()">Começar</button>
+        </div>
+        <script>
+
+            function enviar(){
+                let nome=document.getElementById('nome').value;
+                
+                
+                let data=document.getElementById('data').value;
+                let email=document.getElementById('email').value;
+
+                localStorage.setItem('nome', nome);
+
+                let erroNome;
+                let erroData;
+                let erroEmail;
+
+                let mensagem;
+
+                if (/\d/.test(nome)){
+                    erroNome="Insira um nome de usuário sem números";
+                }else{
+                    erroNome="";
+                }
+                
+                if (data<"1906-01-01"){
+                    erroData="Data Inválida"
+                }else{
+                    erroData="";
+                }
+
+                if (email.includes('@gmail.com')||
+                    email.includes('@outlook.com')||
+                    email.includes('@hotmail.com')||
+                    email.includes('@yahoo.com')||
+                    email.includes('@icloud.com')){
+                        erroEmail="";
+                    }else{
+                        erroEmail="Selecione um E-mail válido";
+                    }
+
+                if (erroNome==="" && erroData==="" && erroEmail===""){
+                    mensagem="Olá " + nome + "! Seja Bem-Vindo(a)! Vamos começar?";
+                    document.getElementById('bttEscondido').style.display="block";
+                }
+
+                document.getElementById('name').innerText=erroNome;
+                document.getElementById('date').innerText=erroData;
+                document.getElementById('emaile').innerText=erroEmail;
+                document.getElementById('mensagem').innerText=mensagem;
+
+                localStorage.setItem("nome", nome);
+
+            
+            }
+            function ir(){
+                    window.location.href = "dificuldade.html";
+                }
+        </script>
+    </body>
+</html> 

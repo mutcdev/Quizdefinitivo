@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <title>Quiz Bíblico</title>
+        <meta charset="UTF-8">
+        <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background-color: black;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+
+            text-align: center;
+
+            background-color: lightgray;
+            border-radius: 30px;
+            padding: 20px;
+
+            border: 5px solid rgb(177, 73, 4);
+            box-shadow: 0 0 15px rgba(0,0,0,0.4);
+        }
+
+        h1 {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        h2, h3, p {
+            margin: 8px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin: 5px 0;
+
+            font-size: 16px;
+            border-radius: 15px;
+            border: none;
+
+            background-color: gray;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: darkgray;
+        }
+
+        img {
+            margin-top: 10px;
+            max-width: 200px;
+            display: none;
+            margin: 10px auto 0 auto; 
+        }
+        .botoes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .botoes button {
+            width: 100%;
+            margin: 0; 
+        }
+
+        /* Mobile */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 28px;
+            }
+
+            button {
+                font-size: 14px;
+                padding: 12px;
+            }
+        }
+    </style>
+    </head>
+    <body>
+        <div class="container">
+        <h1>Quiz Bíblico</h1><h3 id="pontos">Pontos= 0</h3><br>
+        <h2 id="time">Tempo Restante: <span id="tempo">120</span> segundos</h2>
+        <button onclick="comecar()" id="btncomecar">Começar</button><br>
+
+        <p id="pergunta"></p><br>
+        <p id="resposta1"></p><p id="resposta2"></p>
+        <p id="resposta3"></p><p id="resposta4"></p><br>
+
+        <div class="botoes" id="botoes" style="display:none;">
+        <button onclick="escolha('0')" id="esc1" >A</button>
+        <button onclick="escolha('1')" id="esc2" >B</button>
+        <button onclick="escolha('2')" id="esc3" >C</button>
+        <button onclick="escolha('3')" id="esc4" >D</button>
+        </div>
+
+        <img src="" id="faustao"><br>
+        <h2 id="resultado"></h2>
+        <button onclick="proxima()" id="btnproxima" style="display:none;">Próxima</button>
+        <audio id="faustaoErrou" preload="auto">
+            <source src="faustao-errou.mp3" type="audio/mpeg">
+        </audio>
+
+        <a href="ranking.html"><button id="verRanking" style="display:none;  ">Ver Ranking</button></a>
+
+        <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+        <script>
+                const firebaseConfig = {
+                apiKey: "AIzaSyAjolevHtHXnloiQ1jqa0igYVmTBgnGQGo",
+                authDomain: "quiz-biblico-8286f.firebaseapp.com",
+                projectId: "quiz-biblico-8286f",
+                storageBucket: "quiz-biblico-8286f.firebasestorage.app",
+                messagingSenderId: "168508978627",
+                appId: "1:168508978627:web:63bb346c3cc07351517976"
+                };
+
+                firebase.initializeApp(firebaseConfig);
+
+                const db = firebase.firestore();
+        </script>
+        <script>
+            let pontos=0;
+            let dificuldade;
+            let perguntas;
+            let perguntasSelecionadas;
+            let indice;
+            let p;
+            let intervalo;
+            perguntas= {
+                sabeso: [
+                    {
+                        pergunta: "Quem foi o primeiro humano que Deus criou?",
+                        opcoes: ["(A)Malaquias", "(B)Yuri Alberto", "(C)Davi", "(D)Adão"],
+                        correta: 3
+                }, {
+                        pergunta: "Quem abriu o Mar Vermelho?",
+                        opcoes: ["(A)Jesus", "(B)Noé", "(C)Moisés", "(D)Elias"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem Derrotou Golias?",
+                        opcoes: ["(A)Rocky Balboa", "(B)Ramon Dino", "(C)Gideão", "(D)Davi"],
+                        correta: 3
+                }, {
+                        pergunta: "Qual foi o discipulo que cortou a orelha de um soldado no jardim do Getsêmani?",
+                        opcoes: ["(A)João", "(B)Pedro", "(C)Tiago Maior", "(D)Tiago Menor"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem foi o Primeiro Rei de Israel?",
+                        opcoes: ["(A)Saul", "(B)Davi", "(C)Salomão", "(D)Absalão"],
+                        correta: 0
+                }, {
+                        pergunta: "Moisés chegou a Ver a Terra Prometida?",
+                        opcoes: ["(A)Sim, ele não só viu como viveu mais 12 anos", "(B)Não, ele morreu 20 anos antes", "(C)Não, Pedro saiu no soco com ele e o matou", "(D)Sim, Deus permitiu apenas ele vislumbrar a terra, mas ele não entrou."],
+                        correta: 3
+                }, {
+                        pergunta: "Qual o maior Livro da bíblia?",
+                        opcoes: ["(A)Jesus", "(B)Apocalipse", "(C)Gênesis", "(D)Salmos"],
+                        correta: 3
+                }, {
+                        pergunta: "Quem traiu Jesus?",
+                        opcoes: ["(A)Judas Tadeu", "(B)Judas Iscariotes", "(C)Maria", "(D)Abraão"],
+                        correta: 1
+                }, {
+                        pergunta: "Quantas Pragas Deus enviou ao Egito?",
+                        opcoes: ["(A)8", "(B)9", "(C)10", "(D)67"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem cometeu o primeiro assassinato da História",
+                        opcoes: ["(A)Adão", "(B)Abel", "(C)Caim", "(D)Sete"],
+                        correta: 2
+                }, {
+                        pergunta: "Qual foi o primeiro filho de Abraão",
+                        opcoes: ["(A)Ismael", "(B)Israel", "(C)Isaías", "(D)Isaque"],
+                        correta: 0
+                }, {
+                        pergunta: "Quem era o irmão de Jacó?",
+                        opcoes: ["(A)Esaú", "(B)Elias", "(C)Eduardo", "(D)Ócaj"],
+                        correta: 0
+                }, {
+                        pergunta: "Quem caiu na cova dos leões e saiu de lá sem nehum ferimento?",
+                        opcoes: ["(A)Rute", "(B)Balaão", "(C)Walter", "(D)Daniel"],
+                        correta: 3
+                }, {
+                        pergunta: "Quem foi a primeira mulher?",
+                        opcoes: ["(A)Maria", "(B)Ave", "(C)Ava", "(D)Eva"],
+                        correta: 3
+                }, {
+                        pergunta: "Quem recebeu os dez mandamentos?",
+                        opcoes: ["(A)Moisés", "(B)Noé", "(C)Abraão", "(D)Adão"],
+                        correta: 0
+                }, {
+                        pergunta: "Quem foi jogado na fornalha Ardente mas não morreu?",
+                        opcoes: ["(A)Neymar, Messi e Suárez", "(B)Sadraque, Mesaque e Abede-Nego", "(C)Davi, Daniel e Salomão", "(D)Matusalém, Elias e Ezequiel"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem construiu o Templo em Jerusalém?",
+                        opcoes: ["(A)Isaque", "(B)Saul", "(C)Davi", "(D)Salomão"],
+                        correta: 3
+                }, {
+                        pergunta: "Quem foi lançado no ventre de um grande peixe?",
+                        opcoes: ["(A)Elias", "(B)Jonas", "(C)Pedro", "(D)Paulo"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem guiou o povo após a morte de Moisés?",
+                        opcoes: ["(A)Davi", "(B)Josué", "(C)Arão", "(D)Samuel"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem escreveu os Salmos mais conhecidos?",
+                        opcoes: ["(A)Salomão", "(B)Moisés", "(C)Davi", "(D)Isaías"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem foi vendido como escravo pelos próprios irmãos?",
+                        opcoes: ["(A)Daniel", "(B)José", "(C)Esaú", "(D)Jó"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem construiu a arca?",
+                        opcoes: ["(A)Abraão", "(B)Moisés", "(C)Noé", "(D)Pablo Picasso"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem foi o pai de Isaque?",
+                        opcoes: ["(A)Jacó", "(B)Abraão", "(C)Corinthians", "(D)Noé"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem foi jogado em um poço pelos irmãos?",
+                        opcoes: ["(A)José", "(B)Zé Bruno", "(C)Moisés", "(D)Elias"],
+                        correta: 0
+                }, {
+                        pergunta: "Quem foi escolhido por Deus ainda jovem para ser rei?",
+                        opcoes: ["(A)Saul", "(B)Davi", "(C)Salomão", "(D)Neymar"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem recebeu o nome de Israel?",
+                        opcoes: ["(A)Abraão", "(B)Isaque", "(C)Jacó", "(D)José"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem construiu um grande altar após sair da arca?",
+                        opcoes: ["(A)Noé", "(B)Abraão", "(C)Moisés", "(D)Davi"],
+                        correta: 0
+                }, {
+                        pergunta: "Quem é considerado o filho de Deus na Bíblia?",
+                        opcoes: ["(A)Moisés", "(B)Davi", "(C)Jesus", "(D)Paulo"],
+                        correta: 2
+                    }, {
+                        pergunta: "Qual livro vem primeiro na Bíblia?",
+                        opcoes: ["(A)Êxodo", "(B)Gênesis", "(C)Salmos", "(D)Mateus"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi colocado em um cesto quando bebê?",
+                        opcoes: ["(A)Davi", "(B)Moisés", "(C)José", "(D)Samuel"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem era a mãe de Jesus?",
+                        opcoes: ["(A)Sara", "(B)Maria", "(C)Rebeca", "(D)Ana"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual animal falou com Balaão?",
+                        opcoes: ["(A)Cavalo", "(B)Jumento", "(C)Leão", "(D)Camelo"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem construiu a arca para sobreviver ao dilúvio?",
+                        opcoes: ["(A)Abraão", "(B)Noé", "(C)Moisés", "(D)Davi"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual foi o primeiro livro do Novo Testamento?",
+                        opcoes: ["(A)Marcos", "(B)Lucas", "(C)Mateus", "(D)João"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi jogado na cova dos leões?",
+                        opcoes: ["(A)José", "(B)Daniel", "(C)Elias", "(D)Pedro"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o traidor de Jesus?",
+                        opcoes: ["(A)Pedro", "(B)João", "(C)Judas", "(D)Tiago"],
+                        correta: 2
+                    }, {
+                        pergunta: "Qual era a profissão de Jesus?",
+                        opcoes: ["(A)Pescador", "(B)Carpinteiro", "(C)Rei", "(D)Sacerdote"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem recebeu os 10 mandamentos?",
+                        opcoes: ["(A)Abraão", "(B)Moisés", "(C)Davi", "(D)Salomão"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem mais forte da Bíblia?",
+                        opcoes: ["(A)Davi", "(B)Sansão", "(C)Golias", "(D)Saul"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem matou Golias?",
+                        opcoes: ["(A)Saul", "(B)Davi", "(C)Sansão", "(D)Josué"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual foi o milagre de Jesus envolvendo água e vinho?",
+                        opcoes: ["(A)Multiplicar vinho", "(B)Transformar água em vinho", "(C)Criar vinho do nada", "(D)Purificar água"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quantos discípulos principais Jesus teve?",
+                        opcoes: ["(A)10", "(B)11", "(C)12", "(D)13"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o primeiro homem criado por Deus?",
+                        opcoes: ["(A)Noé", "(B)Adão", "(C)Abraão", "(D)Davi"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi a primeira mulher?",
+                        opcoes: ["(A)Maria", "(B)Sara", "(C)Eva", "(D)Rute"],
+                        correta: 2
+                    }, {
+                        pergunta: "Qual era o nome do jardim onde Adão e Eva viviam?",
+                        opcoes: ["(A)Getsêmani", "(B)Eden", "(C)Sião", "(D)Hebrom"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi engolido por um grande peixe?",
+                        opcoes: ["(A)Elias", "(B)Jonas", "(C)Pedro", "(D)Paulo"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem era o pai de Jesus (na Terra)?",
+                        opcoes: ["(A)Pedro", "(B)José", "(C)Zacarias", "(D)Abraão"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual cidade Jesus nasceu?",
+                        opcoes: ["(A)Jerusalém", "(B)Belém", "(C)Nazaré", "(D)Cafarnaum"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi lançado na fornalha ardente e não se queimou?",
+                        opcoes: ["(A)Davi e Saul", "(B)Pedro e João", "(C)Sadraque, Mesaque e Abede-Nego", "(D)Moisés e Arão"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que construiu um grande templo em Jerusalém?",
+                        opcoes: ["(A)Davi", "(B)Salomão", "(C)Saul", "(D)Abraão"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o irmão de Moisés?",
+                        opcoes: ["(A)Josué", "(B)Arão", "(C)Samuel", "(D)Elias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do gigante derrotado por Davi?",
+                        opcoes: ["(A)Sansão", "(B)Golias", "(C)Esaú", "(D)Faraó"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem escreveu muitos Salmos?",
+                        opcoes: ["(A)Salomão", "(B)Davi", "(C)Moisés", "(D)Isaías"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o primeiro rei de Israel?",
+                        opcoes: ["(A)Davi", "(B)Salomão", "(C)Saul", "(D)Abraão"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o filho de Abraão que nasceu primeiro?",
+                        opcoes: ["(A)Isaque", "(B)Jacó", "(C)Ismael", "(D)Esaú"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem ficou conhecido por sua grande sabedoria?",
+                        opcoes: ["(A)Davi", "(B)Salomão", "(C)Saul", "(D)Noé"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi vendido como escravo pelos próprios irmãos?",
+                        opcoes: ["(A)Moisés", "(B)José", "(C)Davi", "(D)Samuel"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi a esposa de Adão?",
+                        opcoes: ["(A)Sara", "(B)Eva", "(C)Maria", "(D)Rute"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual foi o sinal de Deus após o dilúvio?",
+                        opcoes: ["(A)Estrela", "(B)Arco-íris", "(C)Fogo", "(D)Nuvem"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem era o irmão de Moisés que ajudava como sacerdote?",
+                        opcoes: ["(A)Josué", "(B)Arão", "(C)Samuel", "(D)Elias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o rei conhecido por construir muitos provérbios?",
+                        opcoes: ["(A)Davi", "(B)Salomão", "(C)Saul", "(D)Ezequias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem que perdeu tudo, mas permaneceu fiel a Deus?",
+                        opcoes: ["(A)José", "(B)Jó", "(C)Davi", "(D)Daniel"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual foi o nome do irmão de José que sugeriu vendê-lo?",
+                        opcoes: ["(A)Rúben", "(B)Judá", "(C)Levi", "(D)Benjamim"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o discípulo que andou sobre as águas com Jesus?",
+                        opcoes: ["(A)João", "(B)Pedro", "(C)Tiago", "(D)André"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o rei que pediu sabedoria a Deus?",
+                        opcoes: ["(A)Davi", "(B)Salomão", "(C)Saul", "(D)Elias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome da montanha onde Moisés recebeu a lei?",
+                        opcoes: ["(A)Sião", "(B)Carmelo", "(C)Sinai", "(D)Hermom"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que interpretou sonhos no Egito?",
+                        opcoes: ["(A)Moisés", "(B)José", "(C)Daniel", "(D)Abraão"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o profeta que enfrentou os profetas de Baal?",
+                        opcoes: ["(A)Eliseu", "(B)Elias", "(C)Isaías", "(D)Jeremias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem era o governador romano que julgou Jesus?",
+                        opcoes: ["(A)Herodes", "(B)Pilatos", "(C)César", "(D)Félix"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem ajudou Paulo em suas viagens missionárias e escreveu um Evangelho?",
+                        opcoes: ["(A)Pedro", "(B)Lucas", "(C)Tiago", "(D)Tomé"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do discípulo conhecido como 'gêmeo'?",
+                        opcoes: ["(A)Pedro", "(B)João", "(C)Tomé", "(D)André"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi a mulher que se tornou rainha e salvou seu povo?",
+                        opcoes: ["(A)Rute", "(B)Ester", "(C)Débora", "(D)Sara"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o pai de João Batista?",
+                        opcoes: ["(A)José", "(B)Zacarias", "(C)Eli", "(D)Samuel"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi a mãe de João Batista?",
+                        opcoes: ["(A)Maria", "(B)Ana", "(C)Isabel", "(D)Sara"],
+                        correta: 2
+                    }, {
+                        pergunta: "Qual foi o primeiro milagre de Jesus?",
+                        opcoes: ["(A)Multiplicação dos pães", "(B)Andar sobre as águas", "(C)Transformar água em vinho", "(D)Curar um cego"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que subiu em uma árvore para ver Jesus?",
+                        opcoes: ["(A)Bartimeu", "(B)Zaqueu", "(C)Nicodemos", "(D)Lázaro"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o amigo de Jesus que foi ressuscitado?",
+                        opcoes: ["(A)João", "(B)Lázaro", "(C)Pedro", "(D)Tiago"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o irmão de Moisés e também líder do povo?",
+                        opcoes: ["(A)Josué", "(B)Arão", "(C)Samuel", "(D)Elias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do rio onde Jesus foi batizado?",
+                        opcoes: ["(A)Nilo", "(B)Jordão", "(C)Eufrates", "(D)Tigre"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o profeta que multiplicou o azeite de uma viúva?",
+                        opcoes: ["(A)Elias", "(B)Eliseu", "(C)Isaías", "(D)Jeremias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o discípulo que duvidou da ressurreição?",
+                        opcoes: ["(A)Pedro", "(B)João", "(C)Tomé", "(D)André"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que carregou a cruz de Jesus?",
+                        opcoes: ["(A)Pedro", "(B)João", "(C)Simão Cireneu", "(D)Tiago"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o filho de Davi que se tornou rei depois dele?",
+                        opcoes: ["(A)Absalão", "(B)Salomão", "(C)Amnom", "(D)Roboão"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome da cidade onde Jesus cresceu?",
+                        opcoes: ["(A)Belém", "(B)Jerusalém", "(C)Nazaré", "(D)Cafarnaum"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que construiu um altar após quase sacrificar seu filho?",
+                        opcoes: ["(A)Noé", "(B)Abraão", "(C)Isaque", "(D)Jacó"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o líder que derrubou os muros de Jericó?",
+                        opcoes: ["(A)Moisés", "(B)Josué", "(C)Davi", "(D)Gideão"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o profeta que foi levado ao céu em um redemoinho?",
+                        opcoes: ["(A)Eliseu", "(B)Elias", "(C)Isaías", "(D)Jeremias"],
+                        correta: 1
+                    }
+                    ],
+                novoco: [
+                    {
+                        pergunta: "Como Paulo também era chamado?",
+                        opcoes: ["(A)Paulinho", "(B)Zé", "(C)Saulo", "(D)Didímo"],
+                        correta: 2
+                },{
+                        pergunta: "Qual foi o primeiro Milagre de Jesus?",
+                        opcoes: ["(A)Multiplicação de Pães", "(B)Andar na Água", "(C)Transformar Água em Vinho", "(D)Ressucitar Lázaro"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem se descreveu como o Discípulo Amado?",
+                        opcoes: ["(A)Felipe", "(B)João", "(C)Pedro", "(D)Tiago"],
+                        correta: 1
+                }, {
+                        pergunta: "Qual dos Discípulos foi o primeiro a morrer?",
+                        opcoes: ["(A)Tiago Maior", "(B)Tiago Menor", "(C)Tiago Médio", "(D)Tiago irmão de Jesus"],
+                        correta: 0
+                }, {
+                        pergunta: "Qual dos 4 Evangelhos é o maior?",
+                        opcoes: ["(A)Mateus", "(B)Marcos", "(C)Lucas", "(D)João"],
+                        correta: 0
+                }, {
+                        pergunta: "A qual Jovem Paulo direcionou duas cartas",
+                        opcoes: ["(A)Filemom", "(B)Tito", "(C)Tiago", "(D)Timóteo"],
+                        correta: 3
+                }, {
+                        pergunta: "Qual profeta é lembrado por ter comparado Israel a uma Prostituta?",
+                        opcoes: ["(A)Elias", "(B)Elizeu", "(C)Jeremias", "(D)Zacarias"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem Eli pensou estar Embriagada quando ela estava derramando sua alma ao Senhor?",
+                        opcoes: ["(A)Eva", "(B)Rute", "(C)Rebeca", "(D)Ana"],
+                        correta: 3
+                }, {
+                        pergunta: "Quem foi o pai de João Batista?",
+                        opcoes: ["(A)Zacarias", "(B)José", "(C)Eli", "(D)Samuel"],
+                        correta: 0
+                }, {
+                        pergunta: "Quem batizou Jesus?",
+                        opcoes: ["(A)Pedro", "(B)João Batista", "(C)Paulo", "(D)Tiago"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem negou Jesus três vezes?",
+                        opcoes: ["(A)João", "(B)Pedro", "(C)Judas", "(D)Tomé"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem era o cobrador de impostos que virou discípulo?",
+                        opcoes: ["(A)Lucas", "(B)Mateus", "(C)André", "(D)Filipe"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem duvidou da ressurreição de Jesus até ver?",
+                        opcoes: ["(A)Pedro", "(B)João", "(C)Tomé", "(D)Tiago"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem foi lançado na ilha de Patmos?",
+                        opcoes: ["(A)Pedro", "(B)Paulo", "(C)João", "(D)Tiago"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem escreveu o livro de Apocalipse?",
+                        opcoes: ["(A)Paulo", "(B)Pedro", "(C)João", "(D)Lucas"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem foi escolhido para substituir Judas Iscariotes?",
+                        opcoes: ["(A)Barnabé", "(B)Matias", "(C)Silas", "(D)Tito"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem era o pai de Davi?",
+                        opcoes: ["(A)Jessé", "(B)Saul", "(C)Abraão", "(D)Isaque"],
+                        correta: 0
+                }, {
+                        pergunta: "Quem foi o filho mais sábio de Davi?",
+                        opcoes: ["(A)Absalão", "(B)Salomão", "(C)Adonias", "(D)Amnom"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem foi engolido pela terra por causa de rebelião?",
+                        opcoes: ["(A)Corá", "(B)Balaão", "(C)Esaú", "(D)Ló"],
+                        correta: 0
+                }, {
+                        pergunta: "Quem recebeu as tábuas da lei no monte Sinai?",
+                        opcoes: ["(A)Abraão", "(B)Moisés", "(C)Josué", "(D)Arão"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem era o irmão de Moisés?",
+                        opcoes: ["(A)Josué", "(B)Arão", "(C)Samuel", "(D)Elias"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem derrubou as muralhas de Jericó?",
+                        opcoes: ["(A)Moisés", "(B)Davi", "(C)Josué", "(D)Gideão"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem foi o gigante derrotado por Davi?",
+                        opcoes: ["(A)Golias", "(B)Sansão", "(C)Saul", "(D)Absalão"],
+                        correta: 0
+                }, {
+                        pergunta: "Quem foi o homem mais velho da Bíblia?",
+                        opcoes: ["(A)Noé", "(B)Abraão", "(C)Matusalém", "(D)Jacó"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem foi o marido de Maria, mãe de Jesus?",
+                        opcoes: ["(A)Pedro", "(B)José", "(C)João", "(D)Tiago"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem era o governador que julgou Jesus?",
+                        opcoes: ["(A)Herodes", "(B)Pilatos", "(C)César", "(D)Faraó"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem ajudou Jesus a carregar a cruz?",
+                        opcoes: ["(A)Pedro", "(B)Simão Cireneu", "(C)João", "(D)Tomé"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem foi o primeiro mártir cristão?",
+                        opcoes: ["(A)Pedro", "(B)Paulo", "(C)Estêvão", "(D)Tiago"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem foi o profeta que desafiou os profetas de Baal?",
+                        opcoes: ["(A)Habacuque", "(B)Elizeu", "(C)Elias", "(D)Ezequiel"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem foi transformado em estátua de sal?",
+                        opcoes: ["(A)Esposa de Ló", "(B)Esposa de Jó", "(C)Maria Madalena", "(D)Ana"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem foi vendido por 20 moedas de prata?",
+                        opcoes: ["(A)Jesus", "(B)José", "(C)Pedro", "(D)Tiago"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem era o irmão de João Batista?",
+                        opcoes: ["(A)Jesus", "(B)Tiago", "(C)Não tinha irmão mencionado", "(D)Pedro"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o mestre judeu que visitou Jesus à noite?",
+                        opcoes: ["(A)Zaqueu", "(B)Nicodemos", "(C)Gamaliel", "(D)Anás"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o discípulo que escreveu um Evangelho sendo médico?",
+                        opcoes: ["(A)Mateus", "(B)Lucas", "(C)João", "(D)Marcos"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o governador que manteve Paulo preso em Cesareia antes de Festo?",
+                        opcoes: ["(A)Pilatos", "(B)Félix", "(C)Herodes", "(D)Cláudio"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o companheiro de Paulo que discordou dele sobre Marcos?",
+                        opcoes: ["(A)Silas", "(B)Barnabé", "(C)Timóteo", "(D)Tito"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o rei que ouviu Paulo e quase se tornou cristão?",
+                        opcoes: ["(A)Herodes", "(B)Agripa", "(C)César", "(D)Félix"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o discípulo que primeiro reconheceu Jesus como o Cristo?",
+                        opcoes: ["(A)Tomé", "(B)Pedro", "(C)João", "(D)André"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o pai de Abraão?",
+                        opcoes: ["(A)Naor", "(B)Terá", "(C)Arfaxade", "(D)Sem"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o filho de Jacó que se tornou governador no Egito?",
+                        opcoes: ["(A)Benjamim", "(B)Judá", "(C)José", "(D)Levi"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o rei que lançou Daniel na cova dos leões?",
+                        opcoes: ["(A)Nabucodonosor", "(B)Dario", "(C)Ciro", "(D)Belsazar"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem que caiu da janela enquanto Paulo pregava?",
+                        opcoes: ["(A)Eutico", "(B)Áquila", "(C)Epafras", "(D)Tíquico"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o profeta que teve a visão do vale de ossos secos?",
+                        opcoes: ["(A)Isaías", "(B)Jeremias", "(C)Ezequiel", "(D)Daniel"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o rei que escreveu parte dos Provérbios além de Salomão?",
+                        opcoes: ["(A)Davi", "(B)Ezequias", "(C)Josias", "(D)Roboão"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem que carregou a arca até Jerusalém e tropeçou ao tocá-la?",
+                        opcoes: ["(A)Uzá", "(B)Obede-Edom", "(C)Eleazar", "(D)Aitofel"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o servo de Abraão enviado para buscar esposa para Isaque?",
+                        opcoes: ["(A)Eliezer", "(B)Ló", "(C)Ismael", "(D)Labão"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o homem que ajudou Moisés segurando suas mãos na batalha contra Amaleque?",
+                        opcoes: ["(A)Arão e Hur", "(B)Josué e Calebe", "(C)Nadabe e Abiú", "(D)Eleazar e Itamar"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o rei que viu uma mão escrevendo na parede?",
+                        opcoes: ["(A)Nabucodonosor", "(B)Dario", "(C)Belsazar", "(D)Ciro"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que hospedou Paulo em Filipos após sua conversão?",
+                        opcoes: ["(A)Lídia", "(B)Priscila", "(C)Dorcas", "(D)Febe"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o profeta que ungiu Davi como rei?",
+                        opcoes: ["(A)Elias", "(B)Samuel", "(C)Natã", "(D)Gade"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o rei que perdeu o reino por não obedecer a Deus completamente?",
+                        opcoes: ["(A)Davi", "(B)Saul", "(C)Salomão", "(D)Roboão"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o discípulo que apresentou Pedro a Jesus?",
+                        opcoes: ["(A)Tiago", "(B)João", "(C)André", "(D)Filipe"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que pediu a cabeça de João Batista?",
+                        opcoes: ["(A)Herodes Antipas", "(B)Pilatos", "(C)César", "(D)Anás"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o profeta que confrontou Davi por causa de Bate-Seba?",
+                        opcoes: ["(A)Samuel", "(B)Elias", "(C)Natã", "(D)Eliseu"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que substituiu Moisés como líder de Israel?",
+                        opcoes: ["(A)Arão", "(B)Josué", "(C)Calebe", "(D)Samuel"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem que teve sua força ligada ao cabelo?",
+                        opcoes: ["(A)Davi", "(B)Sansão", "(C)Saul", "(D)Esaú"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o rei que pediu para dividir um bebê ao meio para descobrir a verdade?",
+                        opcoes: ["(A)Davi", "(B)Salomão", "(C)Saul", "(D)Ezequias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem que foi arrebatado sem ver a morte junto com Elias?",
+                        opcoes: ["(A)Moisés", "(B)Enoque", "(C)Abraão", "(D)Jacó"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o discípulo que escreveu o Evangelho mais curto?",
+                        opcoes: ["(A)Mateus", "(B)Marcos", "(C)Lucas", "(D)João"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem que recebeu as visões do Apocalipse?",
+                        opcoes: ["(A)Pedro", "(B)Paulo", "(C)João", "(D)Tiago"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que ajudou Paulo a escapar de Damasco em um cesto?",
+                        opcoes: ["(A)Barnabé", "(B)Discípulos locais", "(C)Silas", "(D)Timóteo"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem que interpretou o sonho do padeiro e do copeiro na prisão?",
+                        opcoes: ["(A)Daniel", "(B)José", "(C)Moisés", "(D)Samuel"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o rei que construiu altares para deuses estrangeiros por influência de suas esposas?",
+                        opcoes: ["(A)Saul", "(B)Davi", "(C)Salomão", "(D)Roboão"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o profeta que sucedeu Elias?",
+                        opcoes: ["(A)Isaías", "(B)Eliseu", "(C)Jeremias", "(D)Ezequiel"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem que teve seu nome mudado para Abraão?",
+                        opcoes: ["(A)Abrão", "(B)Naor", "(C)Terá", "(D)Ismael"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o filho de Jacó que recebeu a túnica colorida?",
+                        opcoes: ["(A)Judá", "(B)Benjamim", "(C)José", "(D)Levi"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o rei que teve um sonho com uma grande estátua interpretado por Daniel?",
+                        opcoes: ["(A)Dario", "(B)Ciro", "(C)Nabucodonosor", "(D)Belsazar"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que liderou o povo na travessia do rio Jordão?",
+                        opcoes: ["(A)Moisés", "(B)Josué", "(C)Calebe", "(D)Arão"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem que ofereceu hospitalidade aos anjos em Sodoma?",
+                        opcoes: ["(A)Abraão", "(B)Ló", "(C)Isaque", "(D)Jacó"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o discípulo que cortou a orelha do servo do sumo sacerdote?",
+                        opcoes: ["(A)João", "(B)Pedro", "(C)Tiago", "(D)André"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem que escreveu o livro de Lamentações?",
+                        opcoes: ["(A)Isaías", "(B)Ezequiel", "(C)Jeremias", "(D)Daniel"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o rei que reconstruiu o templo após o exílio com liderança civil?",
+                        opcoes: ["(A)Zorobabel", "(B)Neemias", "(C)Esdras", "(D)Ciro"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o homem que teve 12 filhos que deram origem às tribos de Israel?",
+                        opcoes: ["(A)Abraão", "(B)Isaque", "(C)Jacó", "(D)José"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o profeta que casou com uma mulher chamada Gômer?",
+                        opcoes: ["(A)Oséias", "(B)Amós", "(C)Miquéias", "(D)Zacarias"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o homem que escreveu o livro de Atos dos Apóstolos?",
+                        opcoes: ["(A)Paulo", "(B)Pedro", "(C)Lucas", "(D)João"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que foi chamado de 'homem segundo o coração de Deus'?",
+                        opcoes: ["(A)Abraão", "(B)Moisés", "(C)Davi", "(D)Samuel"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o pai de Ismael?",
+                        opcoes: ["(A)Jacó", "(B)Abraão", "(C)Isaque", "(D)Noé"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem que construiu um altar após Deus pedir que sacrificasse seu filho?",
+                        opcoes: ["(A)Noé", "(B)Abraão", "(C)Isaque", "(D)Jacó"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o irmão mais novo de José?",
+                        opcoes: ["(A)Rúben", "(B)Judá", "(C)Benjamim", "(D)Levi"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o profeta que anunciou a vinda do Messias no Antigo Testamento?",
+                        opcoes: ["(A)Isaías", "(B)Elias", "(C)Amós", "(D)Naum"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o homem que teve um sonho com uma escada que ia até o céu?",
+                        opcoes: ["(A)Abraão", "(B)Isaque", "(C)Jacó", "(D)José"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o líder que guiou o povo rodeando Jericó por sete dias?",
+                        opcoes: ["(A)Moisés", "(B)Josué", "(C)Calebe", "(D)Gideão"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem que escreveu o livro de Eclesiastes?",
+                        opcoes: ["(A)Davi", "(B)Salomão", "(C)Moisés", "(D)Isaías"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o rei que teve um coração endurecido no Egito?",
+                        opcoes: ["(A)Faraó", "(B)Saul", "(C)Herodes", "(D)César"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o homem que pediu sabedoria em vez de riquezas?",
+                        opcoes: ["(A)Davi", "(B)Salomão", "(C)Saul", "(D)Abraão"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o discípulo que escreveu cartas e também um Evangelho?",
+                        opcoes: ["(A)Pedro", "(B)Paulo", "(C)João", "(D)Tiago"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que foi levado ao céu em um redemoinho?",
+                        opcoes: ["(A)Elias", "(B)Eliseu", "(C)Isaías", "(D)Jeremias"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o homem que recebeu as visões dos quatro animais?",
+                        opcoes: ["(A)Isaías", "(B)Ezequiel", "(C)Daniel", "(D)Jeremias"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que ficou conhecido por sua paciência em meio ao sofrimento?",
+                        opcoes: ["(A)José", "(B)Jó", "(C)Davi", "(D)Abraão"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o discípulo que escreveu o Evangelho considerado mais detalhado?",
+                        opcoes: ["(A)Mateus", "(B)Marcos", "(C)Lucas", "(D)João"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que conduziu Jesus ao sumo sacerdote após sua prisão?",
+                        opcoes: ["(A)Pedro", "(B)Judas", "(C)João", "(D)Tomé"],
+                        correta: 1
+                    }],
+                medio: [
+                    {
+                        pergunta: "O que está correto sobre a tribo de Levi",
+                        opcoes: ["(A)Não possuíam Terras", "(B)Tinham Terras", "(C)Cobravam Impostos", "(D)Eram contra os Sacerdotes"],
+                        correta: 0
+                }, {
+                        pergunta: "Quem escreveu mais livros do Novo Testamento?",
+                        opcoes: ["(A)Paulo", "(B)Jesus", "(C)Mateus", "(D)João"],
+                        correta: 0
+                }, {
+                        pergunta: "Qual era o nome do servo do sumo sacerdote que teve a orelha cortada por Pedro?",
+                        opcoes: ["(A)Eliseu", "(B)Malco", "(C)Barrabás", "(D)Gamaliel"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem foi o pai de Matusalém?",
+                        opcoes: ["(A)Enoque", "(B)Lameque", "(C)Noé", "(D)Jared"],
+                        correta: 3
+                }, {
+                        pergunta: "Qual o nome da esposa de Abraão?",
+                        opcoes: ["(A)Rebeca", "(B)Raquel", "(C)Sara", "(D)Lia"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem era o rei quando Daniel foi lançado na cova dos leões?",
+                        opcoes: ["(A)Nabucodonosor", "(B)Dario", "(C)Ciro", "(D)Belsazar"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem escreveu o livro de Lamentações?",
+                        opcoes: ["(A)Isaías", "(B)Ezequiel", "(C)Jeremias", "(D)Daniel"],
+                        correta: 2
+                }, {
+                        pergunta: "Qual era o nome da irmã de Moisés?",
+                        opcoes: ["(A)Débora", "(B)Miriã", "(C)Rute", "(D)Ana"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem foi o rei que pediu sabedoria a Deus?",
+                        opcoes: ["(A)Davi", "(B)Saul", "(C)Salomão", "(D)Ezequias"],
+                        correta: 2
+                }, {
+                        pergunta: "Qual o nome do homem que ajudou Jesus a carregar a cruz?",
+                        opcoes: ["(A)Simão Pedro", "(B)Simão Cireneu", "(C)André", "(D)Bartolomeu"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem foi o profeta que ungiu Davi como rei?",
+                        opcoes: ["(A)Elias", "(B)Eliseu", "(C)Samuel", "(D)Natã"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem foi o pai de João Batista?",
+                        opcoes: ["(A)Zacarias", "(B)José", "(C)Eli", "(D)Samuel"],
+                        correta: 0
+                }, {
+                        pergunta: "Qual o nome do monte onde Moisés recebeu a lei?",
+                        opcoes: ["(A)Carmelo", "(B)Sião", "(C)Sinai", "(D)Horebe"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem era o publicano que subiu na árvore para ver Jesus?",
+                        opcoes: ["(A)Mateus", "(B)Zaqueu", "(C)Levi", "(D)Nicodemos"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem foi o sucessor de Elias?",
+                        opcoes: ["(A)Isaías", "(B)Jeremias", "(C)Eliseu", "(D)Ezequiel"],
+                        correta: 2
+                }, {
+                        pergunta: "Qual o nome do jardim onde Jesus orou antes de ser preso?",
+                        opcoes: ["(A)Éden", "(B)Getsêmani", "(C)Oliveiras", "(D)Sião"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem era o fariseu que visitou Jesus à noite?",
+                        opcoes: ["(A)Gamaliel", "(B)Nicodemos", "(C)Caifás", "(D)Anás"],
+                        correta: 1
+                }, {
+                        pergunta: "Qual era o nome do irmão de Golias?",
+                        opcoes: ["(A)Isbi-Benobe", "(B)Lameque", "(C)Abner", "(D)Seom"],
+                        correta: 0
+                }, {
+                        pergunta: "Quem matou o irmão de Golias?",
+                        opcoes: ["(A)Davi", "(B)Elanã", "(C)Joabe", "(D)Abisai"],
+                        correta: 1
+                }, {
+                        pergunta: "Qual era o nome do copeiro que servia ao rei e ajudou Neemias?",
+                        opcoes: ["(A)Mardoqueu", "(B)Esdras", "(C)Neemias", "(D)Zorobabel"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem era a mãe de Samuel?",
+                        opcoes: ["(A)Débora", "(B)Ana", "(C)Miriã", "(D)Abigail"],
+                        correta: 1
+                }, {
+                        pergunta: "Qual era o nome da esposa de Boaz?",
+                        opcoes: ["(A)Rute", "(B)Ester", "(C)Raquel", "(D)Lia"],
+                        correta: 0
+                }, {
+                        pergunta: "Quem era o rei da Babilônia quando Sadraque, Mesaque e Abede-Nego foram lançados na fornalha?",
+                        opcoes: ["(A)Ciro", "(B)Dario", "(C)Nabucodonosor", "(D)Belsazar"],
+                        correta: 2
+                }, {
+                        pergunta: "Qual era o nome do pai de Saul?",
+                        opcoes: ["(A)Quis", "(B)Jessé", "(C)Abner", "(D)Elcana"],
+                        correta: 0
+                }, {
+                        pergunta: "Quem foi o profeta que confrontou o rei Davi por causa de Bate-Seba?",
+                        opcoes: ["(A)Elias", "(B)Samuel", "(C)Natã", "(D)Gade"],
+                        correta: 2
+                }, {
+                        pergunta: "Qual era o nome da cidade onde Jesus foi criado?",
+                        opcoes: ["(A)Belém", "(B)Jerusalém", "(C)Nazaré", "(D)Cafarnaum"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem foi o rei que viu uma escrita na parede e ficou assustado?",
+                        opcoes: ["(A)Nabucodonosor", "(B)Dario", "(C)Belsazar", "(D)Ciro"],
+                        correta: 2
+                }, {
+                        pergunta: "Qual era o nome do homem que fez um machado flutuar?",
+                        opcoes: ["(A)Elias", "(B)Eliseu", "(C)Isaías", "(D)Jeremias"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem foi o avô de Mefibosete?",
+                        opcoes: ["(A)Davi", "(B)Saul", "(C)Jessé", "(D)Jonatas"],
+                        correta: 1
+                }, {
+                        pergunta: "Qual era o nome da serva que reconheceu Pedro após a prisão de Jesus?",
+                        opcoes: ["(A)Rute", "(B)Marta", "(C)Rode", "(D)Lídia"],
+                        correta: 2
+                }, {
+                        pergunta: "Quem foi o rei que ficou leproso por oferecer incenso indevidamente?",
+                        opcoes: ["(A)Acaz", "(B)Uzias", "(C)Manassés", "(D)Ezequias"],
+                        correta: 1
+                }, {
+                        pergunta: "Qual era o nome do homem que caiu morto ao mentir sobre uma oferta?",
+                        opcoes: ["(A)Ananias", "(B)Simão", "(C)Estêvão", "(D)Cornélio"],
+                        correta: 0
+                }, {
+                        pergunta: "Quem era a esposa de Ananias que também caiu morta?",
+                        opcoes: ["(A)Safira", "(B)Débora", "(C)Priscila", "(D)Lídia"],
+                        correta: 0
+                }, {
+                        pergunta: "Qual era o nome do oficial etíope batizado por Filipe?",
+                        opcoes: ["(A)Candace", "(B)Eunuco", "(C)Cornélio", "(D)Festo"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem foi o juiz canhoto que matou o rei Eglom?",
+                        opcoes: ["(A)Sansão", "(B)Gideão", "(C)Eúde", "(D)Jefté"],
+                        correta: 2
+                }, {
+                        pergunta: "Qual era o nome do profeta que foi alimentado por corvos?",
+                        opcoes: ["(A)Eliseu", "(B)Elias", "(C)Isaías", "(D)Amós"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem foi o comandante sírio curado da lepra após mergulhar no rio Jordão?",
+                        opcoes: ["(A)Naamã", "(B)Balaão", "(C)Seom", "(D)Tiglate-Pileser"],
+                        correta: 0
+                }, {
+                        pergunta: "Qual era o nome do filho de Jônatas que foi aleijado dos pés?",
+                        opcoes: ["(A)Abinadabe", "(B)Mefibosete", "(C)Isbosete", "(D)Elcana"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o sacerdote que criou Samuel no templo?",
+                        opcoes: ["(A)Zadoque", "(B)Eli", "(C)Abiatar", "(D)Fineias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do general que matou Abner?",
+                        opcoes: ["(A)Joabe", "(B)Abisai", "(C)Asael", "(D)Benaia"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o rei que consultou uma médium em En-Dor?",
+                        opcoes: ["(A)Davi", "(B)Salomão", "(C)Saul", "(D)Acabe"],
+                        correta: 2
+                    }, {
+                        pergunta: "Qual era o nome do pai de Gideão?",
+                        opcoes: ["(A)Joás", "(B)Elcana", "(C)Abimeleque", "(D)Quis"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o rei que rasgou suas vestes ao ouvir o livro da Lei?",
+                        opcoes: ["(A)Ezequias", "(B)Josias", "(C)Manassés", "(D)Acaz"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do irmão de Moisés que morreu no deserto antes de entrar na terra prometida?",
+                        opcoes: ["(A)Arão", "(B)Nadabe", "(C)Eleazar", "(D)Fineias"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o profeta que aconselhou Davi a não construir o templo?",
+                        opcoes: ["(A)Samuel", "(B)Natã", "(C)Gade", "(D)Elias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do homem que traiu Sansão ao revelar seu segredo?",
+                        opcoes: ["(A)Dalila", "(B)Timna", "(C)Jael", "(D)Rute"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o sumo sacerdote na época de Jesus?",
+                        opcoes: ["(A)Anás", "(B)Caifás", "(C)Gamaliel", "(D)Zacarias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do pai de João Marcos?",
+                        opcoes: ["(A)Não é mencionado", "(B)Zebedeu", "(C)Alfeu", "(D)Simão"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o profeta que confrontou o rei Acabe por causa de Nabote?",
+                        opcoes: ["(A)Eliseu", "(B)Elias", "(C)Isaías", "(D)Miquéias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do filho de Davi que tentou tomar o trono?",
+                        opcoes: ["(A)Amnom", "(B)Salomão", "(C)Absalão", "(D)Adonias"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quem foi o homem que ajudou Davi quando ele fugia de Saul e era sacerdote em Nobe?",
+                        opcoes: ["(A)Abiatar", "(B)Aimeleque", "(C)Zadoque", "(D)Eli"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do homem que lançou uma lança contra Davi por inveja?",
+                        opcoes: ["(A)Saul", "(B)Abner", "(C)Joabe", "(D)Isbosete"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do irmão de Davi que foi morto por Absalão?",
+                        opcoes: ["(A)Salomão", "(B)Amnom", "(C)Adonias", "(D)Abisai"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o sacerdote que fugiu e levou o éfode para Davi?",
+                        opcoes: ["(A)Zadoque", "(B)Abiatar", "(C)Aimeleque", "(D)Fineias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do gigante morto por Jônatas, filho de Simeia?",
+                        opcoes: ["(A)Lami", "(B)Golias", "(C)Isbi-Benobe", "(D)Sipe"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o rei que ordenou a morte dos sacerdotes de Nobe?",
+                        opcoes: ["(A)Davi", "(B)Saul", "(C)Salomão", "(D)Acabe"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do filho de Saul que reinou após sua morte?",
+                        opcoes: ["(A)Jônatas", "(B)Isbosete", "(C)Abinadabe", "(D)Mefibosete"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem que matou o rei Eglom com uma espada escondida?",
+                        opcoes: ["(A)Gideão", "(B)Sansão", "(C)Eúde", "(D)Jefté"],
+                        correta: 2
+                    }, {
+                        pergunta: "Qual era o nome da mulher que matou Sísera com uma estaca?",
+                        opcoes: ["(A)Débora", "(B)Jael", "(C)Rute", "(D)Miriã"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o pai de Samuel?",
+                        opcoes: ["(A)Elcana", "(B)Eli", "(C)Zadoque", "(D)Quis"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do rei que tentou matar Elias após o confronto no Carmelo?",
+                        opcoes: ["(A)Acaz", "(B)Acabe", "(C)Jeú", "(D)Ezequias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o profeta que chorou sobre Jerusalém e escreveu lamentações?",
+                        opcoes: ["(A)Isaías", "(B)Jeremias", "(C)Ezequiel", "(D)Daniel"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do filho de Davi que tentou usurpar o trono enquanto ele ainda vivia?",
+                        opcoes: ["(A)Absalão", "(B)Salomão", "(C)Amnom", "(D)Adonias"],
+                        correta: 3
+                    }, {
+                        pergunta: "Quem foi o homem que encontrou um livro da Lei no templo durante reformas?",
+                        opcoes: ["(A)Hilquias", "(B)Esdras", "(C)Neemias", "(D)Zadoque"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do oficial que servia ao rei da Assíria e desafiou Israel?",
+                        opcoes: ["(A)Rabsaqué", "(B)Tartan", "(C)Sargão", "(D)Senaqueribe"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o rei que mostrou seus tesouros aos enviados da Babilônia e foi repreendido?",
+                        opcoes: ["(A)Acaz", "(B)Ezequias", "(C)Manassés", "(D)Josias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do profeta que anunciou o nascimento de Josias séculos antes?",
+                        opcoes: ["(A)Um homem de Deus anônimo", "(B)Isaías", "(C)Jeremias", "(D)Amós"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do filho de Davi que morreu após se rebelar contra ele?",
+                        opcoes: ["(A)Salomão", "(B)Absalão", "(C)Amnom", "(D)Adonias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o capitão do exército de Davi?",
+                        opcoes: ["(A)Abner", "(B)Joabe", "(C)Benaia", "(D)Aitofel"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do conselheiro de Davi que o traiu e apoiou Absalão?",
+                        opcoes: ["(A)Husai", "(B)Aitofel", "(C)Natã", "(D)Zadoque"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o amigo de Davi que fingiu loucura diante de Absalão para ajudá-lo?",
+                        opcoes: ["(A)Joabe", "(B)Husai", "(C)Abisai", "(D)Urias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do marido de Bate-Seba?",
+                        opcoes: ["(A)Urias", "(B)Joabe", "(C)Abner", "(D)Eliabe"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o general que inicialmente apoiou Adonias em sua tentativa de se tornar rei?",
+                        opcoes: ["(A)Joabe", "(B)Benaia", "(C)Zadoque", "(D)Natã"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do sacerdote que apoiou Salomão como rei?",
+                        opcoes: ["(A)Abiatar", "(B)Zadoque", "(C)Eli", "(D)Fineias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o homem que carregava a arca e morreu ao tocá-la quando ela quase caiu?",
+                        opcoes: ["(A)Uzá", "(B)Obede-Edom", "(C)Eleazar", "(D)Aitofel"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do pai de Sansão?",
+                        opcoes: ["(A)Elcana", "(B)Manoá", "(C)Joás", "(D)Quis"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o juiz que fez um voto precipitado envolvendo sua filha?",
+                        opcoes: ["(A)Sansão", "(B)Gideão", "(C)Jefté", "(D)Eúde"],
+                        correta: 2
+                    }, {
+                        pergunta: "Qual era o nome do filho de Gideão que se tornou rei por um tempo?",
+                        opcoes: ["(A)Jéter", "(B)Abimeleque", "(C)Tola", "(D)Jair"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o rei de Israel que se casou com Jezabel?",
+                        opcoes: ["(A)Acaz", "(B)Acabe", "(C)Jeú", "(D)Ezequias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do homem que vendeu sua primogenitura por um prato de comida?",
+                        opcoes: ["(A)Jacó", "(B)Esaú", "(C)Isaque", "(D)José"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quem foi o filho de Jacó que recebeu a bênção roubando-a de seu irmão?",
+                        opcoes: ["(A)Esaú", "(B)José", "(C)Jacó", "(D)Judá"],
+                        correta: 2
+                    }, {
+                        pergunta: "Qual era o nome do pai de Rute, mencionado na genealogia?",
+                        opcoes: ["(A)Não é mencionado", "(B)Boaz", "(C)Elimeleque", "(D)Naassom"],
+                        correta: 0
+                    }],
+                mestre: [
+                    {
+                        pergunta: "Qual era o contexto da afirmação de Paulo em Romanos 7 sobre “o bem que quero fazer não faço”?",
+                        opcoes: ["(A)Ele estava descrevendo a luta de um incrédulo", "(B) Ele estava falando da luta interna do cristão com o pecado",
+                                   "(C) Ele estava falando da lei como algo inútil", "(D) Ele estava descrevendo a vida antes de conhecer Deus de forma geral"],
+                        correta: 0          
+                }, {
+                        pergunta: "Qual o sentido principal da lei no pensamento de Paulo?",
+                        opcoes: ["(A)Salvar o homem", "(B)Tornar o homem perfeito", "(C)Revelar o pecado", "(D)Substituir a fé"],
+                        correta: 2
+                }, {
+                        pergunta: "Quando Jesus diz 'Dai a César o que é de César', qual era a intenção principal da resposta?",
+                        opcoes: ["(A)Incentivar o pagamento de impostos romanos", "(B)Evitar uma armadilha política e afirmar responsabilidades distintas", "(C)Rejeitar o governo romano", "(D)Declarar independência de Israel"],
+                        correta: 1
+                }, {
+                        pergunta: "No contexto de Romanos 7, o que Paulo descreve ao falar 'o bem que quero não faço'?",
+                        opcoes: ["(A)A luta de um incrédulo", "(B)Uma metáfora sem aplicação prática", "(C)A luta interna contra o pecado", "(D)Uma crítica à lei judaica"],
+                        correta: 2
+                }, {
+                        pergunta: "Na parábola do filho pródigo, o que o filho mais velho representa?",
+                        opcoes: ["(A)Os gentios arrependidos", "(B)Os pecadores públicos", "(C)Os fariseus e religiosos legalistas", "(D)Os discípulos fiéis"],
+                        correta: 2
+                }, {
+                        pergunta: "Quando Jesus diz 'Quem quiser salvar a sua vida a perderá', o que Ele quis ensinar?",
+                        opcoes: ["(A)Que a vida não tem valor", "(B)Que é preciso abrir mão de si mesmo para segui-lo", "(C)Que todos morrerão cedo", "(D)Que a salvação é impossível"],
+                        correta: 1
+                }, {
+                        pergunta: "Qual o significado do véu do templo ter se rasgado na morte de Jesus?",
+                        opcoes: ["(A)Um acidente estrutural", "(B)Fim da religião judaica", "(C)Acesso direto a Deus sem intermediários", "(D)Castigo sobre Jerusalém"],
+                        correta: 2
+                }, {
+                        pergunta: "Na parábola do semeador, o que representa o solo rochoso?",
+                        opcoes: ["(A)Pessoas que nunca ouvem a palavra", "(B)Pessoas que recebem com alegria mas não perseveram", "(C)Pessoas que rejeitam Deus conscientemente", "(D)Pessoas maduras na fé"],
+                        correta: 1
+                }, {
+                        pergunta: "Quando Paulo fala que somos 'templo do Espírito', o que isso implica?",
+                        opcoes: ["(A)Que devemos construir templos físicos", "(B)Que Deus habita no crente", "(C)Que o templo de Jerusalém é eterno", "(D)Que só líderes têm o Espírito"],
+                        correta: 1
+                }, {
+                        pergunta: "Na história de Marta e Maria, qual é o ponto principal ensinado por Jesus?",
+                        opcoes: ["(A)Servir é errado", "(B)Trabalho não tem valor", "(C)Priorizar ouvir a palavra acima das distrações", "(D)Ajudar os outros é inútil"],
+                        correta: 2
+                }, {
+                        pergunta: "Quando Jesus lava os pés dos discípulos, qual lição Ele está ensinando?",
+                        opcoes: ["(A)Um ritual obrigatório", "(B)Humildade e serviço ao próximo", "(C)Purificação física", "(D)Autoridade espiritual"],
+                        correta: 1
+                }, {
+                        pergunta: "No contexto de Efésios, o que significa 'armadura de Deus'?",
+                        opcoes: ["(A)Armas físicas", "(B)Proteção militar romana", "(C)Virtudes espirituais para resistir ao mal", "(D)Tradições judaicas"],
+                        correta: 2
+                }, {
+                        pergunta: "Quando Jesus fala 'sal da terra', qual é a ideia principal?",
+                        opcoes: ["(A)Conservação física de alimentos", "(B)Influência e preservação moral", "(C)Riqueza material", "(D)Pureza ritual"],
+                        correta: 1
+                }, {
+                        pergunta: "Na tentação de Jesus no deserto, o que Satanás estava tentando fazer?",
+                        opcoes: ["(A)Ajudar Jesus", "(B)Testar o poder de Deus de forma neutra", "(C)Desviar Jesus de sua missão", "(D)Ensinar algo novo"],
+                        correta: 2
+                }, {
+                        pergunta: "Quando Paulo fala sobre 'graça', ele está contrastando com o quê?",
+                        opcoes: ["(A)Milagres", "(B)Obras humanas", "(C)Fé", "(D)Igreja"],
+                        correta: 1
+                }, {
+                        pergunta: "Na parábola do bom samaritano, quem é o 'próximo'?",
+                        opcoes: ["(A)Apenas familiares", "(B)Somente judeus", "(C)Qualquer pessoa necessitada", "(D)Apenas amigos"],
+                        correta: 2
+                }, {
+                        pergunta: "Quando Jesus diz 'Está consumado', o que Ele está declarando?",
+                        opcoes: ["(A)Fim de sua vida apenas", "(B)Fracasso da missão", "(C)Cumprimento completo de sua obra", "(D)Derrota para Roma"],
+                        correta: 2
+                }, {
+                        pergunta: "Qual é o único capítulo da Bíblia que possui exatamente dois versículos?",
+                        opcoes: ["(A)Salmo 117", "(B)Salmo 134", "(C)Salmo 131", "(D)Salmo 133"],
+                        correta: 0
+                }, {
+                        pergunta: "Quantos anos tinha Mefibosete quando seus pés se tornaram aleijados?",
+                        opcoes: ["(A)3", "(B)5", "(C)7", "(D)10"],
+                        correta: 1
+                }, {
+                        pergunta: "Qual era o nome da cidade de onde veio Abraão?",
+                        opcoes: ["(A)Haran", "(B)Ur dos Caldeus", "(C)Babilônia", "(D)Nínive"],
+                        correta: 1
+                }, {
+                        pergunta: "Quem foi o filho de Davi que tentou tomar o trono pela força após sua morte iminente?",
+                        opcoes: ["(A)Absalão", "(B)Adonias", "(C)Amnom", "(D)Salomão"],
+                        correta: 1
+                }, {
+                        pergunta: "Qual era o nome do sacerdote que treinou Samuel quando criança?",
+                        opcoes: ["(A)Eli", "(B)Zadoque", "(C)Abiatar", "(D)Fineias"],
+                        correta: 0
+                }, {
+                        pergunta: "Qual profeta foi contemporâneo de Ageu e Zacarias?",
+                        opcoes: ["(A)Malaquias", "(B)Ezequiel", "(C)Daniel", "(D)Oséias"],
+                        correta: 0
+                }, {
+                        pergunta: "Quantos filhos tinha Jacó ao todo?",
+                        opcoes: ["(A)10", "(B)11", "(C)12", "(D)13"],
+                        correta: 3
+                }, {
+                        pergunta: "Qual era o nome do filho de Saul que era amigo íntimo de Davi?",
+                        opcoes: ["(A)Abner", "(B)Jonatas", "(C)Isbosete", "(D)Mefibosete"],
+                        correta: 1
+                }, {
+                        pergunta: "Qual era o nome do servo de Abraão enviado para buscar esposa para Isaque?",
+                        opcoes: ["(A)Eliezer", "(B)Ló", "(C)Ismael", "(D)Zorobabel"],
+                        correta: 0
+                }, {
+                        pergunta: "Qual livro menciona o rei Assuero?",
+                        opcoes: ["(A)Esdras", "(B)Neemias", "(C)Ester", "(D)Daniel"],
+                        correta: 2
+                }, {
+                        pergunta: "Qual era o nome da mãe de João Marcos?",
+                        opcoes: ["(A)Marta", "(B)Maria", "(C)Lídia", "(D)Priscila"],
+                        correta: 1
+                }, {
+                        pergunta: "Quantas vezes Naamã mergulhou no Jordão para ser curado?",
+                        opcoes: ["(A)3", "(B)5", "(C)7", "(D)10"],
+                        correta: 2
+                }, {
+                        pergunta: "Qual era o nome do homem que sucedeu Moisés na liderança de Israel?",
+                        opcoes: ["(A)Arão", "(B)Josué", "(C)Calebe", "(D)Samuel"],
+                        correta: 1
+                }, {
+                        pergunta: "Qual livro da Bíblia não menciona diretamente o nome de Deus?",
+                        opcoes: ["(A)Ester", "(B)Cantares", "(C)Rute", "(D)Lamentações"],
+                        correta: 0
+                }, {
+                        pergunta: "Qual era o nome do irmão de Moisés que também era sacerdote?",
+                        opcoes: ["(A)Arão", "(B)Josué", "(C)Samuel", "(D)Elias"],
+                        correta: 0
+                }, {
+                        pergunta: "Quando Jesus diz 'Conhecereis a verdade, e a verdade vos libertará', em que contexto Ele fala isso?",
+                        opcoes: ["(A)Libertação política de Roma", "(B)Libertação espiritual do pecado", "(C)Libertação econômica", "(D)Libertação física imediata"],
+                        correta: 1
+                    }, {
+                        pergunta: "Em Romanos 8, o que significa 'nenhuma condenação há para os que estão em Cristo Jesus'?",
+                        opcoes: ["(A)Não haverá julgamento algum", "(B)O cristão nunca mais peca", "(C)Não há condenação judicial diante de Deus", "(D)Todos serão salvos"],
+                        correta: 2
+                    }, {
+                        pergunta: "Identifique o versículo: 'O Senhor é meu pastor; nada me faltará'",
+                        opcoes: ["(A)Salmos 19:1", "(B)Salmos 23:1", "(C)Salmos 91:1", "(D)Provérbios 3:5"],
+                        correta: 1
+                    }, {
+                        pergunta: "Na parábola do bom samaritano, quem representa o próximo?",
+                        opcoes: ["(A)Apenas os judeus", "(B)Apenas os religiosos", "(C)Qualquer pessoa em necessidade", "(D)Somente os discípulos"],
+                        correta: 2
+                    }, {
+                        pergunta: "Identifique o versículo: 'Porque Deus amou o mundo de tal maneira...'",
+                        opcoes: ["(A)João 1:1", "(B)João 3:16", "(C)Mateus 5:16", "(D)Romanos 5:8"],
+                        correta: 1
+                    }, {
+                        pergunta: "Em Efésios 6, a armadura de Deus representa principalmente:",
+                        opcoes: ["(A)Proteção física", "(B)Autoridade política", "(C)Defesa espiritual contra o mal", "(D)Poder militar"],
+                        correta: 2
+                    }, {
+                        pergunta: "Identifique o versículo: 'Tudo posso naquele que me fortalece'",
+                        opcoes: ["(A)Filipenses 4:13", "(B)Romanos 8:28", "(C)2 Coríntios 5:7", "(D)Hebreus 11:1"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quando Jesus diz 'Eu sou o pão da vida', o que Ele quer dizer?",
+                        opcoes: ["(A)Que é alimento físico", "(B)Que é sustento espiritual", "(C)Que multiplica comida", "(D)Que é símbolo político"],
+                        correta: 1
+                    }, {
+                        pergunta: "Identifique o versículo: 'O coração do homem pode fazer planos, mas a resposta certa vem do Senhor'",
+                        opcoes: ["(A)Provérbios 16:1", "(B)Salmos 37:4", "(C)Eclesiastes 3:1", "(D)Isaías 40:31"],
+                        correta: 0
+                    }, {
+                        pergunta: "Em Gálatas 5, o 'fruto do Espírito' indica:",
+                        opcoes: ["(A)Dons sobrenaturais", "(B)Caráter transformado pelo Espírito", "(C)Leis a serem cumpridas", "(D)Recompensas futuras"],
+                        correta: 1
+                    }, {
+                        pergunta: "Identifique o versículo: 'Buscai primeiro o Reino de Deus e a sua justiça'",
+                        opcoes: ["(A)Mateus 5:3", "(B)Mateus 6:33", "(C)Lucas 6:31", "(D)João 14:6"],
+                        correta: 1
+                    }, {
+                        pergunta: "Na parábola do joio e do trigo, o joio representa:",
+                        opcoes: ["(A)Cristãos fracos", "(B)Os filhos do maligno", "(C)Anjos", "(D)Os discípulos"],
+                        correta: 1
+                    }, {
+                        pergunta: "Identifique o versículo: 'Há caminho que ao homem parece direito, mas o fim dele são caminhos de morte'",
+                        opcoes: ["(A)Provérbios 14:12", "(B)Salmos 1:1", "(C)Isaías 55:8", "(D)Eclesiastes 7:20"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quando Jesus diz 'Tomai sobre vós o meu jugo', o que Ele ensina?",
+                        opcoes: ["(A)Escravidão religiosa", "(B)Submissão a um fardo pesado", "(C)Aprender dEle com mansidão", "(D)Obediência à lei mosaica"],
+                        correta: 2
+                    }, {
+                        pergunta: "Identifique o versículo: 'A fé vem pelo ouvir, e o ouvir pela palavra de Deus'",
+                        opcoes: ["(A)Romanos 10:17", "(B)Hebreus 11:1", "(C)Efésios 2:8", "(D)2 Timóteo 3:16"],
+                        correta: 0
+                    }, {
+                        pergunta: "Em Hebreus 11, o capítulo enfatiza principalmente:",
+                        opcoes: ["(A)A lei mosaica", "(B)A fé como fundamento da vida", "(C)A história de Israel", "(D)O juízo final"],
+                        correta: 1
+                    }, {
+                        pergunta: "Identifique o versículo: 'Enganoso é o coração, mais do que todas as coisas'",
+                        opcoes: ["(A)Jeremias 17:9", "(B)Salmos 51:10", "(C)Provérbios 4:23", "(D)Isaías 6:5"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quando Paulo fala sobre 'justificação', ele se refere a:",
+                        opcoes: ["(A)Transformação moral", "(B)Declaração legal de justiça diante de Deus", "(C)Boas obras", "(D)Perfeição humana"],
+                        correta: 1
+                    }, {
+                        pergunta: "Identifique o versículo: 'O justo viverá pela fé'",
+                        opcoes: ["(A)Habacuque 2:4", "(B)Salmos 23:1", "(C)Provérbios 3:5", "(D)Isaías 40:31"],
+                        correta: 0
+                    }, {
+                        pergunta: "Na cruz, quando Jesus diz 'Está consumado', o que significa?",
+                        opcoes: ["(A)Fim da vida apenas", "(B)Cumprimento completo da obra redentora", "(C)Derrota momentânea", "(D)Fim da lei civil"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do filho de Arão que morreu por oferecer fogo estranho diante do Senhor?",
+                        opcoes: ["(A)Eleazar", "(B)Itamar", "(C)Nadabe", "(D)Fineias"],
+                        correta: 2
+                    }, {
+                        pergunta: "Qual era o nome do servo do profeta Eliseu que ficou leproso por causa de ganância?",
+                        opcoes: ["(A)Geazi", "(B)Obede-Edom", "(C)Eliabe", "(D)Quis"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do homem que amaldiçoou Davi enquanto ele fugia de Absalão?",
+                        opcoes: ["(A)Simei", "(B)Aitofel", "(C)Husai", "(D)Abner"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o pai de Bezalel, o artesão do tabernáculo?",
+                        opcoes: ["(A)Uri", "(B)Hur", "(C)Calebe", "(D)Aoliabe"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do rei que reinava em Salém e abençoou Abraão?",
+                        opcoes: ["(A)Abimeleque", "(B)Melquisedeque", "(C)Bera", "(D)Seom"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do filho de Davi que nasceu de Abigail?",
+                        opcoes: ["(A)Quileabe", "(B)Amnom", "(C)Adonias", "(D)Salomão"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o homem que caiu da janela enquanto Paulo pregava e foi ressuscitado?",
+                        opcoes: ["(A)Êutico", "(B)Tíquico", "(C)Onésimo", "(D)Aristarco"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do oficial que libertou Jeremias da cisterna?",
+                        opcoes: ["(A)Ebed-Meleque", "(B)Baruque", "(C)Pasur", "(D)Gedalias"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do filho de Jônatas que morreu junto com Saul?",
+                        opcoes: ["(A)Abinadabe", "(B)Malquisua", "(C)Isbosete", "(D)Mefibosete"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do homem que tentou comprar o poder do Espírito Santo?",
+                        opcoes: ["(A)Simão, o mago", "(B)Ananias", "(C)Cornélio", "(D)Festo"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do pai de Sansão?",
+                        opcoes: ["(A)Joás", "(B)Manoá", "(C)Elcana", "(D)Quis"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do profeta que foi morto por um leão após desobedecer a Deus?",
+                        opcoes: ["(A)Um homem de Deus de Judá", "(B)Micaías", "(C)Zacarias", "(D)Elias"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do rei de Israel que foi morto por Jeú?",
+                        opcoes: ["(A)Acazias", "(B)Jorão", "(C)Acabe", "(D)Jeorão"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do filho de Davi que nasceu após a morte do primeiro filho com Bate-Seba?",
+                        opcoes: ["(A)Natã", "(B)Salomão", "(C)Absalão", "(D)Adonias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do escriba que leu a Lei ao povo após o exílio?",
+                        opcoes: ["(A)Neemias", "(B)Esdras", "(C)Zorobabel", "(D)Ageu"],
+                        correta: 1
+                    }, {
+                        pergunta: "Identifique a passagem: 'O Senhor é a minha luz e a minha salvação; a quem temerei?'",
+                        opcoes: ["(A)Salmos 23:1", "(B)Salmos 27:1", "(C)Salmos 91:1", "(D)Isaías 41:10"],
+                        correta: 1
+                    }, {
+                        pergunta: "Identifique a passagem: 'O Senhor é bom, uma fortaleza no dia da angústia'",
+                        opcoes: ["(A)Naum 1:7", "(B)Salmos 46:1", "(C)Isaías 40:31", "(D)Provérbios 18:10"],
+                        correta: 0
+                    }, {
+                        pergunta: "Identifique a passagem: 'Tudo tem o seu tempo determinado'",
+                        opcoes: ["(A)Eclesiastes 3:1", "(B)Salmos 1:1", "(C)Provérbios 3:5", "(D)Isaías 55:8"],
+                        correta: 0
+                    }, {
+                        pergunta: "Identifique a passagem: 'O temor do Senhor é o princípio da sabedoria'",
+                        opcoes: ["(A)Provérbios 1:7", "(B)Salmos 23:1", "(C)Eclesiastes 12:13", "(D)Tiago 1:5"],
+                        correta: 0
+                    }, {
+                        pergunta: "Identifique a passagem: 'Clama a mim, e responder-te-ei'",
+                        opcoes: ["(A)Jeremias 29:11", "(B)Jeremias 33:3", "(C)Isaías 41:10", "(D)Salmos 37:4"],
+                        correta: 1
+                    }, {
+                        pergunta: "Identifique a passagem: 'A resposta branda desvia o furor'",
+                        opcoes: ["(A)Provérbios 15:1", "(B)Provérbios 16:3", "(C)Salmos 19:1", "(D)Eclesiastes 7:9"],
+                        correta: 0
+                    }, {
+                        pergunta: "Identifique a passagem: 'O coração alegre aformoseia o rosto'",
+                        opcoes: ["(A)Provérbios 15:13", "(B)Provérbios 17:22", "(C)Salmos 34:8", "(D)Eclesiastes 8:1"],
+                        correta: 0
+                    }, {
+                        pergunta: "Identifique a passagem: 'Os céus proclamam a glória de Deus'",
+                        opcoes: ["(A)Salmos 19:1", "(B)Salmos 8:1", "(C)Gênesis 1:1", "(D)Isaías 6:3"],
+                        correta: 0
+                    }, {
+                        pergunta: "Identifique a passagem: 'Ainda que eu ande pelo vale da sombra da morte'",
+                        opcoes: ["(A)Salmos 91:1", "(B)Salmos 23:4", "(C)Isaías 53:5", "(D)Jó 1:21"],
+                        correta: 1
+                    }, {
+                        pergunta: "Identifique a passagem: 'O Senhor pelejará por vós, e vos calareis'",
+                        opcoes: ["(A)Êxodo 14:14", "(B)Josué 1:9", "(C)Deuteronômio 31:6", "(D)Salmos 46:10"],
+                        correta: 0
+                    }, {
+                        pergunta: "Identifique a passagem: 'Sede fortes e corajosos; não temais'",
+                        opcoes: ["(A)Josué 1:9", "(B)Isaías 41:10", "(C)Salmos 27:1", "(D)Deuteronômio 8:3"],
+                        correta: 0
+                    }, {
+                        pergunta: "Identifique a passagem: 'Nem só de pão viverá o homem'",
+                        opcoes: ["(A)Deuteronômio 8:3", "(B)Mateus 4:4", "(C)Ambos", "(D)Salmos 34:8"],
+                        correta: 2
+                    }, {
+                        pergunta: "Identifique a passagem: 'Eu sou o caminho, a verdade e a vida'",
+                        opcoes: ["(A)João 10:10", "(B)João 14:6", "(C)João 8:12", "(D)Mateus 5:14"],
+                        correta: 1
+                    }, {
+                        pergunta: "Identifique a passagem: 'Vinde a mim, todos os que estais cansados'",
+                        opcoes: ["(A)Mateus 11:28", "(B)João 6:35", "(C)Lucas 15:7", "(D)Hebreus 4:16"],
+                        correta: 0
+                    }, {
+                        pergunta: "Identifique a passagem: 'Bem-aventurados os humildes de espírito'",
+                        opcoes: ["(A)Mateus 5:3", "(B)Lucas 6:20", "(C)Salmos 1:1", "(D)Isaías 57:15"],
+                        correta: 0
+                    }, {
+                        pergunta: "Identifique a passagem: 'Porque onde está o teu tesouro, aí estará também o teu coração'",
+                        opcoes: ["(A)Mateus 6:21", "(B)Lucas 12:34", "(C)Ambos", "(D)Provérbios 4:23"],
+                        correta: 2
+                    }, {
+                        pergunta: "Identifique a passagem: 'O espírito está pronto, mas a carne é fraca'",
+                        opcoes: ["(A)Mateus 26:41", "(B)Romanos 7:18", "(C)Gálatas 5:17", "(D)Efésios 6:12"],
+                        correta: 0
+                    }, {
+                        pergunta: "Identifique a passagem: 'Não julgueis, para que não sejais julgados'",
+                        opcoes: ["(A)Mateus 7:1", "(B)Lucas 6:37", "(C)Ambos", "(D)Tiago 4:12"],
+                        correta: 2
+                    }, {
+                        pergunta: "Identifique a passagem: 'A fé, se não tiver obras, é morta em si mesma'",
+                        opcoes: ["(A)Romanos 5:1", "(B)Tiago 2:17", "(C)Efésios 2:8", "(D)Hebreus 11:6"],
+                        correta: 1
+                    }, {
+                        pergunta: "Identifique a passagem: 'Examinai tudo. Retende o bem'",
+                        opcoes: ["(A)1 Tessalonicenses 5:21", "(B)Romanos 12:2", "(C)Filipenses 4:8", "(D)Colossenses 3:16"],
+                        correta: 0
+                    } ],
+                aura: [
+                    {
+                        pergunta: "Qual profeta menciona explicitamente o nome de Ciro antes dele nascer?",
+                        opcoes: ["(A)Elizeu", "(B)Samuel", "(C)Isaías", "(D)Habacuque"],
+                        correta: 2
+                }, {
+                        pergunta: "Qual rei queimou o rolo das profecias de Jeremias enquanto ele era lido?",
+                        opcoes: ["(A)Asa", "(B)Jeoaquim", "(C)Josias", "(D)Saul"],
+                        correta: 1
+                },  {
+                        pergunta: "Quantos anos reinou Isbosete, filho de Saul?",
+                        opcoes: ["(A)1", "(B)2", "(C)7", "(D)40"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do homem que fez um voto precipitado e sacrificou sua própria filha?",
+                        opcoes: ["(A)Jefté", "(B)Gideão", "(C)Sansão", "(D)Samuel"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o profeta que casou com uma mulher infiel como símbolo para Israel?",
+                        opcoes: ["(A)Isaías", "(B)Jeremias", "(C)Oséias", "(D)Amós"],
+                        correta: 2
+                    }, {
+                        pergunta: "Qual era o nome do neto de Mefibosete?",
+                        opcoes: ["(A)Mica", "(B)Jonatas", "(C)Quis", "(D)Elcana"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quantos capítulos possui o livro de Habacuque?",
+                        opcoes: ["(A)2", "(B)3", "(C)4", "(D)5"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do oficial que guardava as vestes de Estêvão durante seu apedrejamento?",
+                        opcoes: ["(A)Barnabé", "(B)Saulo", "(C)Silas", "(D)Félix"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome da cidade onde Paulo foi chamado de Hermes?",
+                        opcoes: ["(A)Listra", "(B)Derbe", "(C)Antioquia", "(D)Éfeso"],
+                        correta: 0
+                    }, {
+                        pergunta: "Quem foi o rei que mandou matar todos os descendentes reais, exceto um que foi escondido?",
+                        opcoes: ["(A)Acabe", "(B)Jeú", "(C)Atalia", "(D)Manassés"],
+                        correta: 2
+                    }, {
+                        pergunta: "Qual era o nome do sacerdote que descobriu o livro da lei no templo nos dias de Josias?",
+                        opcoes: ["(A)Zadoque", "(B)Hilquias", "(C)Abiatar", "(D)Eleazar"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quantos filhos teve Obede-Edom que foram descritos como porteiros fortes?",
+                        opcoes: ["(A)6", "(B)8", "(C)10", "(D)12"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do homem que morreu ao tocar na arca da aliança?",
+                        opcoes: ["(A)Uzá", "(B)Eleazar", "(C)Fineias", "(D)Corá"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do irmão de Golias morto por um dos valentes de Davi?",
+                        opcoes: ["(A)Lami", "(B)Safi", "(C)Isbi-Benobe", "(D)Seom"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome da mulher que escondeu os espias em Jericó?",
+                        opcoes: ["(A)Débora", "(B)Jael", "(C)Raabe", "(D)Rute"],
+                        correta: 2
+                    }, {
+                        pergunta: "Qual era o nome do escriba que leu a lei ao povo após o exílio?",
+                        opcoes: ["(A)Neemias", "(B)Esdras", "(C)Zorobabel", "(D)Ageu"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do homem que acolheu a arca da aliança em sua casa por três meses antes de Davi levá-la a Jerusalém?",
+                        opcoes: ["(A)Obede-Edom", "(B)Eleazar", "(C)Uzá", "(D)Abinadabe"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do filho de Jônatas que tinha um filho chamado Mica?",
+                        opcoes: ["(A)Mefibosete", "(B)Isbosete", "(C)Abinadabe", "(D)Malquisua"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do lugar onde os discípulos foram chamados cristãos pela primeira vez?",
+                        opcoes: ["(A)Jerusalém", "(B)Éfeso", "(C)Antioquia", "(D)Corinto"],
+                        correta: 2
+                    }, {
+                        pergunta: "Qual era o nome do homem que tentou comprar o dom do Espírito Santo com dinheiro?",
+                        opcoes: ["(A)Simão", "(B)Cornélio", "(C)Festo", "(D)Herodes"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do servo de Eliseu que ficou leproso por causa da sua ganância?",
+                        opcoes: ["(A)Geazi", "(B)Naamã", "(C)Obadias", "(D)Eliseu"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do profeta que repreendeu o rei Asa por confiar na Síria?",
+                        opcoes: ["(A)Jeú", "(B)Hanani", "(C)Micaías", "(D)Azarias"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do rei que consultou uma médium em En-Dor?",
+                        opcoes: ["(A)Saul", "(B)Davi", "(C)Salomão", "(D)Acabe"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do pai de Bezalel, o artesão do tabernáculo?",
+                        opcoes: ["(A)Uri", "(B)Hur", "(C)Aoliabe", "(D)Eleazar"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome da cidade onde Paulo deixou Trófimo doente?",
+                        opcoes: ["(A)Mileto", "(B)Éfeso", "(C)Trôade", "(D)Derbe"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do rei que libertou Jeremias da prisão?",
+                        opcoes: ["(A)Zedequias", "(B)Nabucodonosor", "(C)Evil-Merodaque", "(D)Joaquim"],
+                        correta: 1
+                    }, {
+                        pergunta: "No uso que Paulo faz de Gênesis em Romanos 4, qual é o ponto central ao citar Abraão?",
+                        opcoes: ["(A)Abraão foi justificado pela lei", "(B)Abraão foi justificado antes da circuncisão", "(C)Abraão não pecou", "(D)Abraão era perfeito"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quando Jesus cita Oséias 'misericórdia quero e não sacrifício', qual crítica Ele está fazendo?",
+                        opcoes: ["(A)Contra o templo", "(B)Contra a lei de Moisés", "(C)Contra a religiosidade sem compaixão", "(D)Contra os romanos"],
+                        correta: 2
+                    }, {
+                        pergunta: "Na argumentação de Gálatas 3, o termo 'semente' em Abraão é interpretado por Paulo como:",
+                        opcoes: ["(A)Plural (todos os descendentes)", "(B)Uma metáfora sem importância", "(C)Singular apontando para Cristo", "(D)A nação de Israel apenas"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quando Hebreus interpreta o descanso de Deus, ele o aplica principalmente como:",
+                        opcoes: ["(A)Descanso físico semanal", "(B)Entrada na terra prometida apenas", "(C)Realidade espiritual ainda disponível", "(D)Fim da criação"],
+                        correta: 2
+                    }, {
+                        pergunta: "Na leitura de Mateus, o uso frequente de 'para que se cumprisse' indica:",
+                        opcoes: ["(A)Coincidências históricas", "(B)Uso tipológico e cumprimento profético", "(C)Erro de interpretação", "(D)Apenas tradição oral"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quando Paulo usa Adão em Romanos 5, ele estabelece principalmente:",
+                        opcoes: ["(A)Comparação histórica simples", "(B)Um contraste tipológico entre Adão e Cristo", "(C)Uma genealogia", "(D)Uma parábola"],
+                        correta: 1
+                    }, {
+                        pergunta: "Na interpretação de Jesus sobre Jonas, o sinal de Jonas aponta para:",
+                        opcoes: ["(A)Milagres contínuos", "(B)Pregação aos gentios", "(C)Morte e ressurreição após três dias", "(D)Juízo imediato"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quando Paulo interpreta o véu em 2 Coríntios 3, ele associa o véu a:",
+                        opcoes: ["(A)Um objeto literal apenas", "(B)Falta de leitura", "(C)Cegueira espiritual ao ler a antiga aliança", "(D)Costume judaico"],
+                        correta: 2
+                    }, {
+                        pergunta: "Na carta aos Hebreus, Melquisedeque é usado como argumento para:",
+                        opcoes: ["(A)Um sacerdócio inferior", "(B)Um sacerdócio superior ao levítico", "(C)Abolição da fé", "(D)Retorno à lei"],
+                        correta: 1
+                    }, {
+                        pergunta: "Quando Jesus interpreta a lei no Sermão do Monte ('ouvistes... eu porém vos digo'), Ele está:",
+                        opcoes: ["(A)Revogando a lei", "(B)Aprofundando sua verdadeira intenção", "(C)Ignorando Moisés", "(D)Criando nova religião"],
+                        correta: 1
+                    }, {
+                        pergunta: "Na leitura de Paulo sobre o êxodo em 1 Coríntios 10, o evento é tratado como:",
+                        opcoes: ["(A)História sem aplicação", "(B)Apenas tradição judaica", "(C)Exemplo tipológico para advertência", "(D)Evento simbólico fictício"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quando Tiago usa Abraão como exemplo, ele enfatiza:",
+                        opcoes: ["(A)Fé sem ação", "(B)Justificação apenas pela fé", "(C)Fé demonstrada pelas obras", "(D)Rejeição da lei"],
+                        correta: 2
+                    }, {
+                        pergunta: "Na interpretação de João sobre a serpente levantada por Moisés, ela aponta para:",
+                        opcoes: ["(A)Cura física apenas", "(B)Um símbolo sem aplicação", "(C)Cristo sendo levantado", "(D)O povo de Israel"],
+                        correta: 2
+                    }, {
+                        pergunta: "Quando Paulo chama Cristo de 'último Adão', ele quer dizer:",
+                        opcoes: ["(A)Outro homem comum", "(B)Fim da humanidade", "(C)Nova representação da humanidade", "(D)Retorno ao Éden"],
+                        correta: 2
+                    }, {
+                        pergunta: "Na carta aos Colossenses, a expressão 'sombras' em relação à lei aponta para:",
+                        opcoes: ["(A)Algo maligno", "(B)Práticas inúteis", "(C)Realidades que apontavam para Cristo", "(D)Erros históricos"],
+                        correta: 2
+                    }, {
+                        pergunta: "Qual era o nome da esposa de Calebe?",
+                        opcoes: ["(A)Acsá", "(B)Miriã", "(C)Débora", "(D)Hulda"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do pai de Bezalel, o artesão do tabernáculo?",
+                        opcoes: ["(A)Uri", "(B)Hur", "(C)Eleazar", "(D)Aoliabe"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do filho de Moisés que teve um filho chamado Gérson?",
+                        opcoes: ["(A)Eliezer", "(B)Gérson", "(C)Arão", "(D)Nadabe"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome da mãe de Lemuel, rei mencionado em Provérbios?",
+                        opcoes: ["(A)Não é mencionada", "(B)Bate-Seba", "(C)Abigail", "(D)Naamá"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do irmão de Gideão que foi morto pelos midianitas?",
+                        opcoes: ["(A)Jéter", "(B)Abimeleque", "(C)Zebá", "(D)Zalmuna"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do homem que acolheu os espias enviados por Josué?",
+                        opcoes: ["(A)Não é mencionado", "(B)Salmon", "(C)Quis", "(D)Obede"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do oficial que libertou Jeremias do cárcere?",
+                        opcoes: ["(A)Ebed-Meleque", "(B)Gedalias", "(C)Pasur", "(D)Safã"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do lugar onde Jacó fez um voto após sonhar com a escada?",
+                        opcoes: ["(A)Betel", "(B)Siquém", "(C)Hebrom", "(D)Padã-Arã"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do filho de Jônatas que morreu com ele na batalha?",
+                        opcoes: ["(A)Mefibosete", "(B)Não é mencionado", "(C)Abinadabe", "(D)Isbosete"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do homem que sucedeu Esdras na liderança civil após o exílio?",
+                        opcoes: ["(A)Zorobabel", "(B)Neemias", "(C)Ageu", "(D)Mardoqueu"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do homem que era pai de Boaz?",
+                        opcoes: ["(A)Salmon", "(B)Elimeleque", "(C)Obede", "(D)Jessé"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do sogro de Moisés?",
+                        opcoes: ["(A)Jetro", "(B)Labão", "(C)Eli", "(D)Quis"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do pai de Miriã?",
+                        opcoes: ["(A)Anrão", "(B)Levi", "(C)Coate", "(D)Arão"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do filho de Rute e Boaz?",
+                        opcoes: ["(A)Jessé", "(B)Obede", "(C)Salmon", "(D)Elimeleque"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do homem que era marido de Débora?",
+                        opcoes: ["(A)Lapidote", "(B)Barque", "(C)Gideão", "(D)Jael"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do pai de Davi?",
+                        opcoes: ["(A)Jessé", "(B)Saul", "(C)Obede", "(D)Salomão"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do filho de Abraão com Agar?",
+                        opcoes: ["(A)Isaque", "(B)Ismael", "(C)Esaú", "(D)Jacó"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do irmão de Moisés?",
+                        opcoes: ["(A)Arão", "(B)Josué", "(C)Samuel", "(D)Elias"],
+                        correta: 0
+                    }, {
+                        pergunta: "Qual era o nome do homem que pediu o corpo de Jesus a Pilatos?",
+                        opcoes: ["(A)Nicodemos", "(B)José de Arimateia", "(C)Simão Cireneu", "(D)Zaqueu"],
+                        correta: 1
+                    }, {
+                        pergunta: "Qual era o nome do pai de Abraão?",
+                        opcoes: ["(A)Terá", "(B)Naor", "(C)Arfaxade", "(D)Pelegue"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'Examinais as Escrituras, porque vós cuidais ter nelas a vida eterna'?",
+                        opcoes: ["(A)João 5:39", "(B)Mateus 5:17", "(C)Lucas 10:27", "(D)Romanos 10:9"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'O coração do homem pode fazer planos, mas a resposta certa vem do Senhor'?",
+                        opcoes: ["(A)Provérbios 16:1", "(B)Salmos 1:1", "(C)Eclesiastes 3:1", "(D)Jeremias 29:11"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'Enganoso é o coração, mais do que todas as coisas'?",
+                        opcoes: ["(A)Jeremias 17:9", "(B)Salmos 23:1", "(C)Provérbios 4:23", "(D)Isaías 40:31"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'Tudo posso naquele que me fortalece'?",
+                        opcoes: ["(A)Filipenses 4:13", "(B)Efésios 6:10", "(C)2 Coríntios 12:9", "(D)Romanos 8:28"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'O temor do Senhor é o princípio da sabedoria'?",
+                        opcoes: ["(A)Provérbios 9:10", "(B)Salmos 119:105", "(C)Jó 1:1", "(D)Eclesiastes 12:13"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'Sede fortes e corajosos; não temais'?",
+                        opcoes: ["(A)Josué 1:9", "(B)Deuteronômio 6:5", "(C)Salmos 27:1", "(D)Isaías 41:10"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'O Senhor é o meu pastor, nada me faltará'?",
+                        opcoes: ["(A)Salmos 23:1", "(B)Salmos 91:1", "(C)Provérbios 3:5", "(D)Isaías 53:5"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'Buscai primeiro o Reino de Deus'?",
+                        opcoes: ["(A)Mateus 6:33", "(B)Lucas 12:15", "(C)Marcos 4:20", "(D)João 3:16"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'Conhecereis a verdade, e a verdade vos libertará'?",
+                        opcoes: ["(A)João 8:32", "(B)João 14:6", "(C)Romanos 5:1", "(D)Gálatas 5:1"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'O justo viverá pela fé'?",
+                        opcoes: ["(A)Habacuque 2:4", "(B)Salmos 1:3", "(C)Provérbios 10:9", "(D)Isaías 26:3"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'A fé vem pelo ouvir, e o ouvir pela palavra de Deus'?",
+                        opcoes: ["(A)Romanos 10:17", "(B)Hebreus 11:1", "(C)Tiago 2:17", "(D)Efésios 2:8"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'O amor cobre multidão de pecados'?",
+                        opcoes: ["(A)1 Pedro 4:8", "(B)Provérbios 10:12", "(C)1 Coríntios 13:7", "(D)Efésios 4:2"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'O salário do pecado é a morte'?",
+                        opcoes: ["(A)Romanos 6:23", "(B)Gênesis 2:17", "(C)Ezequiel 18:4", "(D)Tiago 1:15"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'O Senhor pelejará por vós'?",
+                        opcoes: ["(A)Êxodo 14:14", "(B)Josué 23:10", "(C)Salmos 35:1", "(D)Isaías 41:10"],
+                        correta: 0
+                    }, {
+                        pergunta: "Onde está escrito 'Deus é amor'?",
+                        opcoes: ["(A)1 João 4:8", "(B)João 3:16", "(C)Romanos 5:5", "(D)Efésios 2:4"],
+                        correta: 0
+                    }]
+            }
+            function comecar(){
+
+                document.getElementById('btncomecar').style.display='none';
+
+                document.getElementById('botoes').style.display='grid';
+                
+
+                clearInterval(intervalo);
+                let tempo= 120;
+                intervalo=setInterval(function(){
+                    tempo--;
+                    document.getElementById('tempo').innerText=tempo;
+
+                    if(tempo<=0){
+                        clearInterval(intervalo);
+                        fimDoJogo();
+                    }
+                }, 1000)
+
+                document.getElementById('btncomecar').style.display="none";
+                document.getElementById('btnproxima').style.display="none";
+             dificuldade= localStorage.getItem('nivel');
+             
+             perguntasSelecionadas = perguntas[dificuldade];
+
+             indice= Math.floor(Math.random()*perguntasSelecionadas.length);
+             p= perguntasSelecionadas.splice(indice, 1)[0];
+
+            document.getElementById('pergunta').innerText= p.pergunta;
+
+            document.getElementById('resposta1').innerText= p.opcoes[0];
+            document.getElementById('resposta2').innerText= p.opcoes[1];
+            document.getElementById('resposta3').innerText= p.opcoes[2];
+            document.getElementById('resposta4').innerText= p.opcoes[3];
+
+            }
+            function escolha(valor){
+                let resultado;
+                let escolha=valor;
+                let correta=p.correta;
+
+                let escolhaN=Number(escolha);
+
+                if (escolhaN===correta){
+                    resultado="Acertou!";
+                    pontos+=100;
+                    document.getElementById('faustao').style.display="none";
+                }
+                else{
+                    resultado="ERRROUU(leia mais a bíblia)";
+                    document.getElementById('faustao').src="https://sp-ao.shortpixel.ai/client/to_webp,q_glossy,ret_img,w_595/https://hqscomcafe.com.br/wp-content/uploads/2021/02/Errou-Meme-Faustao-595x448.jpg";
+                    document.getElementById('faustao').style.display="block";
+                    document.getElementById('faustaoErrou').play();
+                    pontos-=50;
+                }
+                document.getElementById('resultado').style.display="block";
+                document.getElementById('resultado').innerText=resultado;
+                document.getElementById('btnproxima').style.display="block";
+                document.getElementById('pontos').innerText="Pontos= " + pontos;
+
+                document.getElementById('es1').disabled=true;
+                document.getElementById('es2').disabled=true;
+                document.getElementById('es3').disabled=true;
+                document.getElementById('es4').disabled=true;
+            }
+
+            function proxima(){
+                if (perguntasSelecionadas.length===0){
+                    fimDoJogo();
+                    return;
+                }
+                document.getElementById('resultado').style.display="none";
+                document.getElementById('faustao').style.display="none";
+                indice= Math.floor(Math.random()*perguntasSelecionadas.length);
+                p= perguntasSelecionadas.splice(indice, 1)[0];
+
+                document.getElementById('pergunta').innerText= p.pergunta;
+
+                document.getElementById('resposta1').innerText= p.opcoes[0];
+                document.getElementById('resposta2').innerText= p.opcoes[1];
+                document.getElementById('resposta3').innerText= p.opcoes[2];
+                document.getElementById('resposta4').innerText= p.opcoes[3];
+                document.getElementById('btnproxima').style.display="none";
+
+                document.getElementById('esc1').disabled=false;
+                document.getElementById('esc2').disabled=false;
+                document.getElementById('esc3').disabled=false;
+                document.getElementById('esc4').disabled=false;
+            }
+            function fimDoJogo(){
+               
+
+                alert("Tempo Esgotado");
+                document.getElementById('time').style.display="none";
+                document.getElementById('btncomecar').style.display="none";
+                document.getElementById('pergunta').style.display="none";
+                document.getElementById('resposta1').style.display="none";
+                document.getElementById('resposta2').style.display="none";
+                document.getElementById('resposta3').style.display="none";
+                document.getElementById('resposta4').style.display="none";
+                document.getElementById('esc1').style.display="none";
+                document.getElementById('esc2').style.display="none";
+                document.getElementById('esc3').style.display="none";
+                document.getElementById('esc4').style.display="none";
+                document.getElementById('faustao').style.display="none";
+                document.getElementById('resultado').style.display="none";
+                document.getElementById('btnproxima').style.display="none";
+
+                document.getElementById('verRanking').style.display="block";
+
+                let nome = localStorage.getItem("nome") || "Anônimo";
+
+                db.collection("ranking").add({
+                nome: nome,
+                pontos: pontos,
+                dificuldade: dificuldade,
+                tempo: Date.now()
+                });
+            }
+        </script>
+        </div>
+    </body>
+</html>

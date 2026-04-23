@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <title>Página Inicial</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+        <style>
+            
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background-color: black;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+
+            background-color: lightgray;
+            border-radius: 30px;
+            padding: 20px;
+
+            border: 5px solid rgb(177, 73, 4);
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 18px;
+            line-height: 1.5;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            margin-top: 10px;
+
+            font-size: 18px;
+            border-radius: 15px;
+            border: none;
+
+            background-color: gray;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: darkgray;
+        }
+
+        /* Ajuste extra pra celular */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 28px;
+            }
+
+            button {
+                font-size: 16px;
+                padding: 15px;
+            }
+        }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+        <h1>Quiz Bíblico</h1><br>
+        <p>Por Murilo Teixeira Costa.<br> Código inteiramente feito em HTML e JavaScript</p><br>
+        <a href="login.html"><button class="button">Clique aqui para Começar</button></a>
+        </div>
+    </body>
+</html>
